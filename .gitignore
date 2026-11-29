@@ -1,2 +1,4 @@
 .DS_Store
 .claude/squad-runs/
+assets/src/out/
+assets/src/squad-out/

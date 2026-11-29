@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/squad-banner.gif" alt="squad-ops: five little pixel agents, the lead in front with an antenna and a scarf, above the words SQUAD OPS" width="100%"></p>
+
 # squad-ops
 
 A [Claude Code](https://code.claude.com) skill that runs any task bigger than a quick answer with a small squad of helper agents. A scout sizes the job, a squad suited to it does the work, and a challenger, running on a different model, tries to prove every finding and every plan wrong before anything is built.
@@ -139,6 +141,7 @@ With no skill source set, method lessons pile up under "Lessons for the method" 
 skills/squad-ops/SKILL.md         the method: flow, squads, shapes, roles, debrief
 skills/squad-ops/roles/           one brief per helper
 skills/squad-ops/templates/       the per-project file
+assets/                           the banner and icon; assets/src rebuilds them in Aseprite
 ```
 
 ## Credits
