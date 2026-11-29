@@ -1,0 +1,20 @@
+{
+  "name": "squad-ops",
+  "version": "0.1.0",
+  "description": "Runs any task bigger than a quick answer with a squad of helper agents: a scout sizes the job, a review, docs, build or feel squad does it, and a challenger on a different model tries to prove each finding and plan wrong.",
+  "author": {
+    "name": "EezyMAcc",
+    "url": "https://github.com/EezyMAcc"
+  },
+  "homepage": "https://github.com/EezyMAcc/squad-ops",
+  "repository": "https://github.com/EezyMAcc/squad-ops",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "subagents",
+    "orchestration",
+    "code-review",
+    "adversarial-review",
+    "skills"
+  ]
+}

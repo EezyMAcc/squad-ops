@@ -1,0 +1,13 @@
+{
+  "name": "squad-ops",
+  "owner": {
+    "name": "EezyMAcc"
+  },
+  "plugins": [
+    {
+      "name": "squad-ops",
+      "source": "./",
+      "description": "Runs any task bigger than a quick answer with a squad of helper agents, each on the model its job needs, with a challenger trying to prove every finding and plan wrong."
+    }
+  ]
+}

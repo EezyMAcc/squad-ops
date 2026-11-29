@@ -1,0 +1,153 @@
+# squad-ops
+
+A [Claude Code](https://code.claude.com) skill that runs any task bigger than a quick answer with a small squad of helper agents. A scout sizes the job, a squad suited to it does the work, and a challenger, running on a different model, tries to prove every finding and every plan wrong before anything is built.
+
+It starts by itself when you describe a problem or ask for a change in plain English. There's no command to remember.
+
+## Why
+
+- **A helper asked to confirm something tends to confirm it.** So squad-ops asks a second helper, on a different model, to refute it instead. In the review this skill grew out of, 14 of 39 findings that were checked turned out narrower than first reported.
+- **Most of an agent run's cost is re-reading, not writing.** Every step an agent takes re-reads its whole context: in one 36-agent review, 97% of the tokens were re-reads. So the lead (your own session) stays light and reads only summaries. Each helper gets a model matched to its job: Opus where judgement matters, Sonnet for checks, Haiku for mechanical work.
+- **Facts before fixes.** When you bring a problem, it's investigated and challenged first. Only what survives gets fixed, starting with a test that fails.
+- **It learns.** Each run logs what it used and whether that was right. Lessons with evidence become small commits to the skill itself.
+
+## How a task runs
+
+```
+you: "the save button sometimes loses my changes"
+ │
+ ▼
+lead (your session) ── quick question or one-line change? ──► does it itself (Solo)
+ │
+ ▼
+Recon (sonnet, low): areas, files, known faults, docs, device?, cost, suggested squad
+ │
+ ▼
+lead proposes in two lines ("Alpha, one problem: 1 investigator, 1 challenger…") and goes
+ │
+ ▼
+the squad works, each helper writing its report to a file
+ │
+ ▼
+you get: numbered results ("fix 2 and 5"), the calls that are yours, what wasn't checked
+ │
+ ▼
+debrief: one line in the runs log; lessons committed to the skill
+```
+
+You only ever talk to the lead. Every helper's report is kept, so you can ask the lead about any part of a run.
+
+## The squads
+
+| Squad | For | Steps |
+|---|---|---|
+| **Solo** | Quick tasks | The lead does it |
+| **Alpha** (review) | Fact-finding before any fix: a problem you've seen, a worry, a review or audit | Investigate → challenge each serious finding → confirmed findings |
+| **Bravo** (docs) | Docs against the code | Check and fix the docs → challenge a sample |
+| **Charlie** (build) | Fixes and features | Plan → challenge the plan → build, failing test first → review the whole change → merge and test |
+| **Delta** (frames) | How an app feels: smoothness, dropped frames, response to touch, haptics | Measure → analyse → one change → your verdict on the device → the next change |
+
+A problem you bring runs Alpha, then Charlie on what Alpha confirmed.
+
+The squad's shape comes from the kind of task, not a size setting. One problem gets one investigator and one challenger. A worry across the app gets an investigator per area. A batch of known faults gets one builder per fault. The full table is in [`SKILL.md`](skills/squad-ops/SKILL.md).
+
+## Roles and models
+
+| Role | Model | Effort |
+|---|---|---|
+| Recon (the scout) | Sonnet | low |
+| Investigator, planner | Opus | high |
+| Challenger | the other model from the claim's (Sonnet against Opus, Opus against Sonnet) | medium |
+| Builder | Opus for a change that needs judgement; Sonnet for a fault whose fix is written down | high |
+| Change reviewer | the other model from the builders' | high / medium |
+| Merger | Haiku | low |
+| Doc checker | Sonnet | high |
+| Frames measurer / analyst | Sonnet / Opus | medium / high |
+
+## Install
+
+You need Claude Code v2.1.292 or later, which can set each helper's effort. You also need access to the Opus, Sonnet and Haiku models, and `git`, because builders work in worktrees.
+
+**As a plugin:**
+
+```sh
+claude plugin marketplace add EezyMAcc/squad-ops
+claude plugin install squad-ops@squad-ops
+```
+
+Or run `/plugin` inside Claude Code and add the marketplace `EezyMAcc/squad-ops` from there. Installed this way, the skill's command is `/squad-ops:squad-ops`, though you shouldn't need it.
+
+**By hand:** copy `skills/squad-ops/` into `~/.claude/skills/` for every project, or into `<your project>/.claude/skills/` for one.
+
+**To improve it as you use it:** clone this repo and link the skill in. Then set "Skill source" in each project's file (below) to your clone, and the lead commits its lessons there:
+
+```sh
+git clone https://github.com/EezyMAcc/squad-ops ~/code/squad-ops
+ln -s ~/code/squad-ops/skills/squad-ops ~/.claude/skills/squad-ops
+```
+
+## The first run in a project
+
+The skill keeps one file per project: `.claude/squad-ops.md`. It says where the project's rules, known faults and open questions are, its test commands, any device and its budget, and where runs are kept.
+
+On the first run, the lead does four things:
+- copies [`templates/project.md`](skills/squad-ops/templates/project.md) to `.claude/squad-ops.md`;
+- fills it in by reading your repo;
+- adds `.claude/squad-runs/` to your `.gitignore`;
+- shows you what it wrote.
+
+Read it once. Fill in "The device" if helpers will test on a phone or another device.
+
+Run reports and the runs log go in `.claude/squad-runs/`. That folder is git-ignored, so it stays on your machine.
+
+## Making sure it starts
+
+Claude starts a skill when your request matches the skill's description. That works most of the time. To make it every time, add one line to your project's `CLAUDE.md` (or `AGENTS.md`):
+
+```md
+Any task bigger than a quick answer or a one-line change goes through the squad-ops skill.
+```
+
+## What it costs, and its limits
+
+- **It runs several agents.** At most three run at once: nine at once used a five-hour usage window in about an hour. The lead states the expected cost in its proposal, then goes ahead without waiting. If a task needs more horsepower, that's the lead's call; say so if you want it to stop.
+- **Devices have a budget and an end.** Before a run, the lead copies your data off the device. During it, every command has a time limit, a step that fails twice stops, and profiler recordings are counted. At the end, the normal build goes back. Profiler recordings on a phone can fill its storage, and then nothing else installs.
+- **It doesn't stop for you** unless your hands or eyes are needed: a verdict on how something feels, or a device that's locked or not connected. A product or design call that's yours gets recorded, and the work carries on around it.
+- **It uses the Agent tool, not Workflow scripts,** because Workflow scripts need you to ask for one by name each time.
+
+## How it learns
+
+1. After each run, the lead writes one line to the runs log:
+   - the squad and shape it used, and the models;
+   - the rough cost;
+   - whether the challenge confirmed, narrowed or refuted anything;
+   - whether a smaller or bigger shape would have done.
+2. Every helper's report ends with a "Next time" line: what would have made its job cheaper or better.
+3. A lesson with plain evidence becomes one commit, `squad-ops: <lesson>`. Lessons about your project go in its file. Lessons about the method go in the skill, but only if the "Skill source" setting names a clone you own. A hunch waits until another run shows it too.
+4. Every fifth run, the lead reads the whole log and cuts whatever never earned its place.
+5. The "Fixed rules" section of `SKILL.md` is never changed by the learning. Edit it yourself if you want the skill to behave differently.
+
+## Sending a lesson back
+
+With no skill source set, method lessons pile up under "Lessons for the method" in your project file. Open an issue or a pull request here with the lesson and its run log line as evidence. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What's in the package
+
+```
+.claude-plugin/plugin.json        the plugin
+.claude-plugin/marketplace.json   this repo as its own marketplace
+skills/squad-ops/SKILL.md         the method: flow, squads, shapes, roles, debrief
+skills/squad-ops/roles/           one brief per helper
+skills/squad-ops/templates/       the per-project file
+```
+
+## Credits
+
+Some of its habits come from [ponytail](https://github.com/DietrichGebert/ponytail) (MIT):
+- the smallest complete change;
+- "no concrete case, no finding";
+- review findings numbered, each with its fix and what happens if it's skipped.
+
+## Licence
+
+[MIT](LICENSE)
