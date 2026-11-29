@@ -134,7 +134,7 @@ After every run except Solo:
 2. **Read the "Next time" lines.** Every helper's report ends with one: what would have made its job cheaper or better.
 3. **Learn.** A lesson with plain evidence from this run, that would change how a later run is set up (a brief that lacked a file, a model more or less than its job needed, a shape too big), is written where it acts. One lesson, one commit, `squad-ops: <lesson> (run <date-task>)`:
    - about this project: in the project file, on the run's branch (or a branch of its own if the run changed no code);
-   - about the method: in this file or `roles/`, but only if the project file's "Skill source" names a git clone of this skill that the user owns. Commit there; push only when the user says. With no skill source, write it under "Lessons for the method" in the project file instead, for the user to send upstream.
+   - about the method: in this file or `roles/`, but only if the project file's "Skill source" names a git clone of this skill that the user owns. Commit there; push only when the user says. The clone may be public, so the lesson and its commit name nothing from the project (no project, file or task names; the run is `run <date>`), and the evidence stays in the project's runs log. With no skill source, write it under "Lessons for the method" in the project file instead.
 
    A hunch goes in the log line only; act on it when another run shows it too.
 4. **Keep it lean.** This file stays under 200 lines: a lesson that would take it over replaces or merges something. Nothing about one project goes in the method, so the skill stays usable in any project.

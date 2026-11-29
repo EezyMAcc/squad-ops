@@ -81,10 +81,10 @@ Or run `/plugin` inside Claude Code and add the marketplace `EezyMAcc/squad-ops`
 
 **By hand:** copy `skills/squad-ops/` into `~/.claude/skills/` for every project, or into `<your project>/.claude/skills/` for one.
 
-**To improve it as you use it:** clone this repo and link the skill in. Then set "Skill source" in each project's file (below) to your clone, and the lead commits its lessons there:
+**To improve it as you use it:** fork this repo, clone your fork and link the skill in. Then set "Skill source" in each project's file (below) to your clone, and the lead commits its lessons there:
 
 ```sh
-git clone https://github.com/EezyMAcc/squad-ops ~/code/squad-ops
+git clone https://github.com/<you>/squad-ops ~/code/squad-ops
 ln -s ~/code/squad-ops/skills/squad-ops ~/.claude/skills/squad-ops
 ```
 
@@ -129,9 +129,15 @@ Any task bigger than a quick answer or a one-line change goes through the squad-
 4. Every fifth run, the lead reads the whole log and cuts whatever never earned its place.
 5. The "Fixed rules" section of `SKILL.md` is never changed by the learning. Edit it yourself if you want the skill to behave differently.
 
-## Sending a lesson back
+## Whose runs it learns from
 
-With no skill source set, method lessons pile up under "Lessons for the method" in your project file. Open an issue or a pull request here with the lesson and its run log line as evidence. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Each copy learns only from its owner's runs, and nothing passes between copies by itself.
+
+- **Your method lessons** go into the clone your project file names as its skill source, and nowhere else. With none set, they stay under "Lessons for the method" in your project file.
+- **To have your copy learn,** fork this repo and install from your fork (see "To improve it as you use it" above).
+- **An update reaches you only when you take it.** A plugin install updates when `version` changes and you update it. A clone updates when you pull.
+
+Bug reports are welcome as issues. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What's in the package
 

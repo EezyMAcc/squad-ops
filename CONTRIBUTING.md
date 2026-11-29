@@ -1,11 +1,16 @@
 # Contributing
 
-The skill improves from real runs, so the best contribution is a lesson with evidence.
+**Bug reports are welcome as issues:** what you asked for, what the run did, and its runs log line.
 
-- **A lesson:** open an issue or a pull request. Say what happened in the run, quote its runs log line, and say what you'd change: a role brief, a shape, a model, a limit.
+To have the skill learn from your own runs, fork it and name your fork as the skill source (see "Whose runs it learns from" in the README).
+
+## Changing the method
+
+These hold for every change to the skill, including the ones its learning makes:
+
 - **One lesson, one commit,** with the subject `squad-ops: <lesson>`.
 - **Keep `SKILL.md` under 200 lines.** An addition that would take it over replaces or merges something.
-- **Nothing about one project goes in the method.** It belongs in that project's `.claude/squad-ops.md`. If a lesson only makes sense with your project's files in mind, it isn't general yet.
-- **The "Fixed rules" section is the skill's design.** Change it only in a pull request that says why.
+- **Nothing about one project goes in the method,** not even in a commit message. It belongs in that project's `.claude/squad-ops.md`. If a lesson only makes sense with that project's files in mind, it isn't general yet.
+- **The "Fixed rules" section is the skill's design.** It changes only by hand, with the reason in the commit.
 - **Check the plugin still loads:** `claude plugin validate .`
-- **Bump `version` in `.claude-plugin/plugin.json`** when you publish a change: plugin installs stay on the version they have until it changes.
+- **Bump `version` in `.claude-plugin/plugin.json`** to release: plugin installs stay on the version they have until it changes, so lessons can be pushed as they come and released together.

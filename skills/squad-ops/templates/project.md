@@ -42,4 +42,4 @@ What the squad-ops skill needs to know about this project. The lead fills it in 
 
 ## Lessons for the method
 
-<Written by the lead when the skill source is `none`: lessons about the method itself, to send upstream.>
+<Written by the lead when the skill source is `none`: lessons about the method itself. They stay here, or go into your own fork once you name it as the skill source.>
