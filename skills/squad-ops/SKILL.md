@@ -13,16 +13,26 @@ description: >
 
 You are the lead. A squad is a few helper agents you brief, launch and read. You don't do their work, and you keep your own context small, because every step you take re-reads all of it. Helpers write their reports to files; you read the summaries, and open a report only when the user asks about that part.
 
-This file and `${CLAUDE_SKILL_DIR}/roles/` are the method, the same in every project. What belongs to the project (where its rules, known faults and open questions are, its commands, any device, where runs are kept) is in the project's squad-ops file, `.claude/squad-ops.md`. Read it once a session, before the first run. If it isn't there, set it up first (next section).
+This file and `${CLAUDE_SKILL_DIR}/roles/` are the method, the same in every project. What belongs to the project (where its rules, known faults and open questions are, its commands, any device, where runs are kept) is in the project's squad-ops file, `.claude/squad-ops.md`. Read it once a session, before the first run. If it isn't there, the first squad task sets it up (next section).
 
 ## First run in a project
 
-No `.claude/squad-ops.md` yet: this is a Solo job, no helpers.
+No `.claude/squad-ops.md`, and the task needs a squad (a quick task is just done; the setup waits for the first real one). Squads stay scoped only when the docs say where things are and what should happen, so the first run sets the docs up first. If a branch `squad-ops-setup` exists, the setup is there or half done: carry on from it, writing only what's missing.
 
-1. Copy `${CLAUDE_SKILL_DIR}/templates/project.md` to `.claude/squad-ops.md`.
-2. Fill it in by reading the project: its `CLAUDE.md` or `AGENTS.md`, `README`, test and build setup, and any docs, backlog or decisions files. Point at files rather than copying them. Write `none` where the project has no such thing.
-3. Add `.claude/squad-runs/` to the project's `.gitignore`.
-4. Show the user the file in a few lines, then carry on with their task.
+1. **A branch and a worktree:** make the branch `squad-ops-setup` and one worktree for it in a scratch folder outside the repo. Every first-run helper writes there, and only to the files its task names. The run folder is `.claude/squad-runs/<yyyy-mm-dd>-first-run/`.
+2. **Recon the whole project** (`roles/recon.md`, first run): code or not, the docs that exist, the areas, the test setup, and for each doc to write, its path and an existing doc to match.
+3. **Lay out the docs yourself** from `${CLAUDE_SKILL_DIR}/templates/docs/`, keeping whatever the project already has:
+   - **the map** (`docs/README.md`, or the project's own): each area, what it covers, and its doc;
+   - **the known faults** (`docs/known-faults.md`) and **the decisions** (`docs/decisions.md`), unless the project keeps its own;
+   - **a "How to work" section** in `CLAUDE.md` (or `AGENTS.md`), adding only the lines it lacks;
+   - `.claude/squad-runs/` in `.gitignore`.
+
+   With no code yet, that's the setup: the map lists the areas planned, from what the user has said.
+4. **Bravo writes the area docs** (shape "First run", below): a doc writer for each area with code and no doc, then doc checkers. Their task files give the paths directly (`Project file: none yet`), with `Template:` and `Write to:`. Add each writer's map line to the map.
+5. **Fill in the project file last,** from `${CLAUDE_SKILL_DIR}/templates/project.md`: it marks the setup done. With no tests yet, it says how a change is checked meanwhile, and a test setup goes in the decisions as the user's call, with a recommendation.
+6. **Commit it all yourself** (first-run helpers don't), show the user the map in a few lines, name the branch, then carry on with their task. Merging the branch follows the project's rules; until then, later runs work from it.
+
+A big project: if Recon expects the area docs to take more than half a usage window, write the docs for the areas the task touches and list the rest under "Not written yet" in the map.
 
 ## Fixed rules
 
@@ -52,7 +62,7 @@ These are the skill's design. The learning step at the end never changes them; i
 |---|---|---|
 | **Solo** | Quick tasks | You do it |
 | **Alpha** (review) | Fact-finding before any fix: a problem the user brings, a worry, a review or audit | Investigate → challenge each serious finding → confirmed findings |
-| **Bravo** (docs) | The docs against the code | Check and fix the docs → challenge a sample; faults in the code go to the known faults |
+| **Bravo** (docs) | Setting up the docs on the first run; the docs against the code | Write what's missing, or check and fix → challenge; faults in the code go to the known faults |
 | **Charlie** (build) | Fixes and features | Plan → challenge the plan → build, failing test first → review the whole change → merge and test |
 | **Delta** (frames) | How it feels: smoothness, dropped frames, response to touch, haptics | Measure → analyse → one change → the user's verdict on the device → the next change |
 
@@ -69,11 +79,14 @@ Pick the row that fits; Recon suggests one. A shape is where you start; the runs
 | A whole review | Alpha | 1 investigator per area, in waves of 3; challengers for serious findings only |
 | A feature, or a change in parts | Charlie | 1 planner, 1 challenger, 1 builder per part that shares no files, 1 change reviewer, 1 merger |
 | Known faults with their fix written down (batch fix) | Charlie | 1 builder per fault, up to 3 at once; 1 change reviewer over all of them; 1 merger |
+| First run: the docs set up | Bravo | 1 doc writer per area with code and no doc; 1 doc checker per 3 docs, one at a time. At most 3 helpers at once, checkers included. None with no code yet |
 | Docs, one area | Bravo | 1 doc checker, 1 challenger on a sample |
 | Docs, all of them | Bravo | 1 doc checker per group of docs, in waves of 3; 1 challenger on a sample |
 | How it feels | Delta | 1 measurer, 1 analyst, 1 builder; one change per round |
 
 A single confirmed fault whose fix is plain needs no planner: the finding is the plan, and the change reviewer checks the result.
+
+A task that touches an area under "Not written yet" in the map gets that area's doc first: 1 doc writer, then 1 doc checker.
 
 ## Roles
 
@@ -87,7 +100,8 @@ A single confirmed fault whose fix is plain needs no planner: the finding is the
 | Builder, a fault with its fix written down | `roles/builder.md` | sonnet | high | The instructions are exact |
 | Change reviewer | `roles/change-reviewer.md` | sonnet high after an opus builder; opus medium after sonnet ones | | Not the builder's model |
 | Merger | `roles/merger.md` | haiku | low | Mechanical. On a conflict it stops: send the merge to sonnet |
-| Doc checker | `roles/doc-checker.md` | sonnet | high | Reads code against one rule at a time |
+| Doc writer | `roles/doc-writer.md` | sonnet | high | Reads code and writes down what it does |
+| Doc checker | `roles/doc-checker.md` | sonnet high; opus medium after a doc writer | | Reads code against one rule at a time; not the writer's model |
 | Frames measurer | `roles/frames.md` | sonnet | medium | Runs set steps |
 | Frames analyst | `roles/frames.md` | opus | high | Works out why from the numbers |
 
@@ -105,7 +119,7 @@ Scope: <files, areas, docs>. Not in scope: <…>
 Input: <paths: Recon's report, the findings to challenge, the plan>
 Done when: <…>
 Limits: <at most n builds, test runs, device runs; when to stop and report>
-Where: <worktree and branch> for a builder, or <folder> read-only
+Where: <worktree and branch> for a builder or a first-run helper, or <folder> read-only
 Report: <run folder>/<role>-<n>.md
 ```
 

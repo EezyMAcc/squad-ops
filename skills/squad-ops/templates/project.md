@@ -7,16 +7,17 @@ What the squad-ops skill needs to know about this project. The lead fills it in 
 
 ## Where things are
 
-- **The map:** <a file that lists the project's areas and where each is described, e.g. `docs/README.md`; or `none`: Recon reads the README and the folder layout>
-- **Rules:** <where the project writes down what should happen, and which tests cover it; or `none`: the code and its tests are the rules>
-- **Known faults:** <a backlog file or issue tracker, and how an entry is named; or `none`: findings stay in the run's reports>
-- **The user's calls:** <where open product or design questions are recorded; or `none`: list them in the final message>
+- **The map:** <the file that lists the project's areas and the doc for each: `docs/README.md`, set up on the first run, or the project's own>
+- **Rules:** <where the project writes down what should happen, and which tests cover it: the area docs' "Rules" tables, or the project's own>
+- **Known faults:** <`docs/known-faults.md`, or the project's own backlog or issue tracker, and how an entry is named>
+- **The user's calls:** <`docs/decisions.md`, or wherever the project records open product and design questions>
 - **How to work:** <`CLAUDE.md`, `AGENTS.md` or `CONTRIBUTING.md`: branches, commits, tests. Name the sections a task needs.>
 - **Kept in step with the code:** <anything a change must also update: generated files, a schema doc, diagrams, a changelog; or `none`>
 
 ## Commands
 
-- **Unit tests:** <command>
+- **Unit tests:** <command; or `none yet`>
+- **With no tests yet:** <how a change is checked meanwhile: a script, a command, steps to follow; or `n/a`>
 - **Other checks:** <lint, type check, a docs check; or `none`>
 - **UI or end-to-end tests:** <command, and when helpers may run them>
 

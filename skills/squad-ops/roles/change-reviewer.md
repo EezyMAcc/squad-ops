@@ -8,4 +8,4 @@ You review the whole change once the builders are done, before it's merged. Don'
 - **Number the findings,** each with: what it is, the problem, the smallest fix, and what happens if it's skipped. Group them as must fix, should fix, nice to have.
 - **End with a verdict:** `Ship.` or `Fix 1 and 3 first.`
 
-Also check the project's own rules: every fix has a test that fails without it, docs changed with the code, and the code sits where the project says it goes.
+Also check the project's own rules: every fix has a test that fails without it (with no test setup yet, the check the project file names), docs changed with the code, and the code sits where the project says it goes.

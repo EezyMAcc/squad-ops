@@ -45,7 +45,7 @@ You only ever talk to the lead. Every helper's report is kept, so you can ask th
 |---|---|---|
 | **Solo** | Quick tasks | The lead does it |
 | **Alpha** (review) | Fact-finding before any fix: a problem you've seen, a worry, a review or audit | Investigate → challenge each serious finding → confirmed findings |
-| **Bravo** (docs) | Docs against the code | Check and fix the docs → challenge a sample |
+| **Bravo** (docs) | Setting up the docs on the first run; the docs against the code | Write what's missing, or check and fix → challenge |
 | **Charlie** (build) | Fixes and features | Plan → challenge the plan → build, failing test first → review the whole change → merge and test |
 | **Delta** (frames) | How an app feels: smoothness, dropped frames, response to touch, haptics | Measure → analyse → one change → your verdict on the device → the next change |
 
@@ -63,7 +63,8 @@ The squad's shape comes from the kind of task, not a size setting. One problem g
 | Builder | Opus for a change that needs judgement; Sonnet for a fault whose fix is written down | high |
 | Change reviewer | the other model from the builders' | high / medium |
 | Merger | Haiku | low |
-| Doc checker | Sonnet | high |
+| Doc writer | Sonnet | high |
+| Doc checker | Sonnet; Opus after a doc writer | high / medium |
 | Frames measurer / analyst | Sonnet / Opus | medium / high |
 
 ## Install
@@ -90,21 +91,33 @@ ln -s ~/code/squad-ops/skills/squad-ops ~/.claude/skills/squad-ops
 
 ## The first run in a project
 
-The skill keeps one file per project: `.claude/squad-ops.md`. It says where the project's rules, known faults and open questions are, its test commands, any device and its budget, and where runs are kept.
+Squads stay small and cheap only when the docs tell them where things are and what should happen. So the first squad task in a project sets the docs up first, on a branch of its own, `squad-ops-setup`:
 
-On the first run, the lead does four things:
-- copies [`templates/project.md`](skills/squad-ops/templates/project.md) to `.claude/squad-ops.md`;
-- fills it in by reading your repo;
-- adds `.claude/squad-runs/` to your `.gitignore`;
-- shows you what it wrote.
+- **Recon surveys the whole repo:** whether there's code yet, which docs exist, the areas, and the test setup.
+- **Bravo writes what's missing.** A doc writer reads each area that has code but no doc and writes down what it does, with its rules and the tests that cover each one. A doc checker on the other model then checks each new doc against the code. Docs you already have are kept.
+- **A fresh project** with no code yet gets the skeleton, from what you've said you're building.
+- **No tests yet?** The project file says how a change is checked meanwhile, and a test setup is recorded as your call.
 
-Read it once. Fill in "The device" if helpers will test on a phone or another device.
+You end up with:
+
+| File | What it's for |
+|---|---|
+| `docs/README.md` | The map: each area, what it covers, and its doc. Recon reads it first |
+| `docs/<area>.md` | One doc per area: what it does, and its rules, each with its test |
+| `docs/known-faults.md` | Faults found and not fixed yet, each with the steps that show it |
+| `docs/decisions.md` | Calls that are yours to make, open and decided |
+| A "How to work" section in `CLAUDE.md` | The map first, docs change with the code, this skill for bigger tasks |
+| `.claude/squad-ops.md` | What the skill needs to know: where those docs are, the test commands, any device and its budget |
+
+The templates are in [`templates/`](skills/squad-ops/templates/). On a big repo, the first run writes the map and the docs for the areas your task touches; a later run writes a missing doc before it works in that area. Merge the branch when you're happy with it; until then, later runs work from it.
+
+The first run costs more than most, once. Read the project file when it's done, and fill in "The device" if helpers will test on a phone or another device.
 
 Run reports and the runs log go in `.claude/squad-runs/`. That folder is git-ignored, so it stays on your machine.
 
 ## Making sure it starts
 
-Claude starts a skill when your request matches the skill's description. That works most of the time. To make it every time, add one line to your project's `CLAUDE.md` (or `AGENTS.md`):
+Claude starts a skill when your request matches the skill's description. That works most of the time. To make it every time, the first run adds this line to your project's `CLAUDE.md` (or `AGENTS.md`):
 
 ```md
 Any task bigger than a quick answer or a one-line change goes through the squad-ops skill.
@@ -146,7 +159,7 @@ Bug reports are welcome as issues. See [CONTRIBUTING.md](CONTRIBUTING.md).
 .claude-plugin/marketplace.json   this repo as its own marketplace
 skills/squad-ops/SKILL.md         the method: flow, squads, shapes, roles, debrief
 skills/squad-ops/roles/           one brief per helper
-skills/squad-ops/templates/       the per-project file
+skills/squad-ops/templates/       the per-project file, and the docs the first run sets up
 assets/                           the banner and icon; assets/src rebuilds them in Aseprite
 ```
 
