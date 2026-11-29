@@ -33,8 +33,8 @@ What the squad-ops skill needs to know about this project. The lead fills it in 
 
 ## Runs
 
-- **Run folders:** `.claude/squad-runs/<yyyy-mm-dd>-<task>/` (git-ignored)
-- **Runs log:** `.claude/squad-runs/log.md`
+- **Run folders:** `.squad-ops/runs/<yyyy-mm-dd>-<task>/` (git-ignored)
+- **Runs log:** `.squad-ops/runs/log.md`
 - **Worktrees and build folders:** <where helpers work, e.g. `git worktree add` into a scratch folder; and what the merger tidies after a run>
 
 ## Skills to borrow

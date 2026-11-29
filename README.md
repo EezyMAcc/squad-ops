@@ -107,21 +107,25 @@ You end up with:
 | `docs/known-faults.md` | Faults found and not fixed yet, each with the steps that show it |
 | `docs/decisions.md` | Calls that are yours to make, open and decided |
 | A "How to work" section in `CLAUDE.md` | The map first, docs change with the code, this skill for bigger tasks |
-| `.claude/squad-ops.md` | What the skill needs to know: where those docs are, the test commands, any device and its budget |
+| `.squad-ops/project.md` | What the skill needs to know: where those docs are, the test commands, any device and its budget |
 
 The templates are in [`templates/`](skills/squad-ops/templates/). On a big repo, the first run writes the map and the docs for the areas your task touches; a later run writes a missing doc before it works in that area. Merge the branch when you're happy with it; until then, later runs work from it.
 
 The first run costs more than most, once. Read the project file when it's done, and fill in "The device" if helpers will test on a phone or another device.
 
-Run reports and the runs log go in `.claude/squad-runs/`. That folder is git-ignored, so it stays on your machine.
+Run reports and the runs log go in `.squad-ops/runs/`. That folder is git-ignored, so it stays on your machine.
 
 ## Making sure it starts
 
-Claude starts a skill when your request matches the skill's description. That works most of the time. To make it every time, the first run adds this line to your project's `CLAUDE.md` (or `AGENTS.md`):
+Claude starts a skill when it judges that your request fits the skill's description. A small question in a small repo can look like a quick answer, and then Claude handles it alone, without a squad. So:
 
-```md
-Any task bigger than a quick answer or a one-line change goes through the squad-ops skill.
-```
+- **In a new project, start with "set up squad-ops here".** The setup then runs straight away instead of waiting for the first big task.
+- **The setup adds this line to your `CLAUDE.md`** (or `AGENTS.md`), so later tasks start the skill more reliably:
+
+  ```md
+  Any task bigger than a quick answer or a one-line change goes through the squad-ops skill.
+  ```
+- **To get a squad for something Claude treats as quick,** say "use squad-ops".
 
 ## What it costs, and its limits
 

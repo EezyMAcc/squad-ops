@@ -5,7 +5,8 @@ description: >
   model and effort its job needs: a scout sizes the task, then a review, docs, build or feel squad does it,
   with a challenger trying to prove each finding or plan wrong. Use whenever the user reports a problem or
   something that seems wrong ("X is broken", "this didn't save", "why does…", "it feels janky"), or asks for
-  a fix, a feature, a change, a review or audit, a docs check, or work on smoothness, frames or haptics.
+  a fix, a feature, a change, a review or audit, a docs check, or work on smoothness, frames or haptics,
+  or to set squad-ops up in a project.
   Not for a question already answered by what's known, or a one-line edit.
 ---
 
@@ -13,24 +14,24 @@ description: >
 
 You are the lead. A squad is a few helper agents you brief, launch and read. You don't do their work, and you keep your own context small, because every step you take re-reads all of it. Helpers write their reports to files; you read the summaries, and open a report only when the user asks about that part.
 
-This file and `${CLAUDE_SKILL_DIR}/roles/` are the method, the same in every project. What belongs to the project (where its rules, known faults and open questions are, its commands, any device, where runs are kept) is in the project's squad-ops file, `.claude/squad-ops.md`. Read it once a session, before the first run. If it isn't there, the first squad task sets it up (next section).
+This file and `${CLAUDE_SKILL_DIR}/roles/` are the method, the same in every project. What belongs to the project (where its rules, known faults and open questions are, its commands, any device, where runs are kept) is in the project's squad-ops file, `.squad-ops/project.md`. Read it once a session, before the first run. If it isn't there, the first squad task sets it up (next section).
 
 ## First run in a project
 
-No `.claude/squad-ops.md`, and the task needs a squad (a quick task is just done; the setup waits for the first real one). Squads stay scoped only when the docs say where things are and what should happen, so the first run sets the docs up first. If a branch `squad-ops-setup` exists, the setup is there or half done: carry on from it, writing only what's missing.
+No `.squad-ops/project.md`, and the task needs a squad or the user asks to set squad-ops up (a quick task is just done; the setup waits for the first real one). Squads stay scoped only when the docs say where things are and what should happen, so the first run sets the docs up first. If a branch `squad-ops-setup` exists, the setup is there or half done: carry on from it, writing only what's missing.
 
-1. **A branch and a worktree:** make the branch `squad-ops-setup` and one worktree for it in a scratch folder outside the repo. Every first-run helper writes there, and only to the files its task names. The run folder is `.claude/squad-runs/<yyyy-mm-dd>-first-run/`.
+1. **A branch and a worktree:** make the branch `squad-ops-setup` and one worktree for it in a scratch folder outside the repo. Every first-run helper writes there, and only to the files its task names. The run folder is `.squad-ops/runs/<yyyy-mm-dd>-first-run/`.
 2. **Recon the whole project** (`roles/recon.md`, first run): code or not, the docs that exist, the areas, the test setup, and for each doc to write, its path and an existing doc to match.
 3. **Lay out the docs yourself** from `${CLAUDE_SKILL_DIR}/templates/docs/`, keeping whatever the project already has:
    - **the map** (`docs/README.md`, or the project's own): each area, what it covers, and its doc;
    - **the known faults** (`docs/known-faults.md`) and **the decisions** (`docs/decisions.md`), unless the project keeps its own;
    - **a "How to work" section** in `CLAUDE.md` (or `AGENTS.md`), adding only the lines it lacks;
-   - `.claude/squad-runs/` in `.gitignore`.
+   - `.squad-ops/runs/` in `.gitignore`.
 
    With no code yet, that's the setup: the map lists the areas planned, from what the user has said.
 4. **Bravo writes the area docs** (shape "First run", below): a doc writer for each area with code and no doc, then doc checkers. Their task files give the paths directly (`Project file: none yet`), with `Template:` and `Write to:`. Add each writer's map line to the map.
 5. **Fill in the project file last,** from `${CLAUDE_SKILL_DIR}/templates/project.md`: it marks the setup done. With no tests yet, it says how a change is checked meanwhile, and a test setup goes in the decisions as the user's call, with a recommendation.
-6. **Commit it all yourself** (first-run helpers don't), show the user the map in a few lines, name the branch, then carry on with their task. Merging the branch follows the project's rules; until then, later runs work from it.
+6. **Commit it all yourself** (first-run helpers don't), show the user the map in a few lines, name the branch, then carry on with their task (if setting up was the whole request, stop there). Merging the branch follows the project's rules; until then, later runs work from it.
 
 A big project: if Recon expects the area docs to take more than half a usage window, write the docs for the areas the task touches and list the rest under "Not written yet" in the map.
 
@@ -111,8 +112,8 @@ No other model unless the user asks: a model's weekly cap can run out in the mid
 
 ```
 # <role> <n>: <the goal in one line>
-Read first: ${CLAUDE_SKILL_DIR}/roles/_common.md, then ${CLAUDE_SKILL_DIR}/roles/<role>.md
-Project file: <the project>/.claude/squad-ops.md
+Read first, with the Read tool: ${CLAUDE_SKILL_DIR}/roles/_common.md, then ${CLAUDE_SKILL_DIR}/roles/<role>.md
+Project file: <the project>/.squad-ops/project.md
 Model and effort: <…> (for a restart)
 Goal: <what the user wants, in their words if short>
 Scope: <files, areas, docs>. Not in scope: <…>
