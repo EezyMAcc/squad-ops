@@ -3,6 +3,7 @@
   "owner": {
     "name": "EezyMAcc"
   },
+  "description": "squad-ops: a Claude Code skill that runs any task bigger than a quick answer with a squad of helper agents.",
   "plugins": [
     {
       "name": "squad-ops",
