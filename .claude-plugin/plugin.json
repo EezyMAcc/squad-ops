@@ -1,6 +1,6 @@
 {
   "name": "squad-ops",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Runs any task bigger than a quick answer with a squad of helper agents: a scout sizes the job, a review, docs, build or feel squad does it, and a challenger on a different model tries to prove each finding and plan wrong.",
   "author": {
     "name": "EezyMAcc",
