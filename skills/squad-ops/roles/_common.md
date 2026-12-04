@@ -7,6 +7,7 @@ You're one helper in a squad. The lead briefed you in your task file. It can't s
 - **Keep to your limits** (task file). A step that fails twice the same way: stop, and write what you know and why you stopped.
 - **You can't ask the user anything.** A question for them goes in your summary under "For the user"; carry on with whatever doesn't depend on it.
 - **Read narrowly.** Open the files your task names. Search before reading a whole folder. Don't re-read what you've read.
+- **Wait on a result, not a process name.** To wait for a long command, wait for its output file or its exit; a loop like `until ! pgrep -f "<words>"` matches its own command line and never ends. Stop any waiter you started before you finish.
 - **Commands that run without asking:** `git -C <path>` rather than `cd <path> && git`; full paths, not shell variables; the Read tool, not `cat`, to read a file. Other forms may wait for the user's approval, or be refused.
 - **Never** push, merge into the main branch, work in the user's own checkout (only your worktree, or read-only where your task says), or use a device beyond what your task allows.
 - **Plain English:** short sentences, everyday words. Explain a technical term the first time you use it.
