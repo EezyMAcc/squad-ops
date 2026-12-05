@@ -64,10 +64,10 @@ These are the skill's design. The learning step at the end never changes them; i
 | **Solo** | Quick tasks | You do it |
 | **Alpha** (review) | Fact-finding before any fix: a problem the user brings, a worry, a review or audit | Investigate → challenge each serious finding → confirmed findings |
 | **Bravo** (docs) | Setting up the docs on the first run; the docs against the code | Write what's missing, or check and fix → challenge; faults in the code go to the known faults |
-| **Charlie** (build) | Fixes and features | Plan → challenge the plan → build, failing test first → review the whole change → merge and test |
+| **Charlie** (build) | Fixes and features | Plan → challenge the plan → tests first, by a test writer → build to pass them, unedited → review the whole change → merge and test |
 | **Delta** (frames) | How it feels: smoothness, dropped frames, response to touch, haptics | Measure → analyse → one change → the user's verdict on the device → the next change |
 
-The challenge is the point of a squad. A helper asked to confirm something tends to confirm it, so the challenger is asked to prove it wrong, on a different model from whoever made the claim. A finding is a claim until a challenger or a failing test backs it: in the review this method came from, 14 of 39 findings that were checked turned out narrower than first reported.
+The challenge is the point of a squad. A helper asked to confirm something tends to confirm it, so the challenger is asked to prove it wrong, on a different model from whoever made the claim. A finding is a claim until a challenger or a failing test backs it: in the review this method came from, 14 of 39 findings that were checked turned out narrower than first reported. Ask the challenger for evidence it made: a reproduction it ran, a mutation a test missed. A verdict from reading alone is marked "reasoned only", and the serious ones are run before anything is fixed. For database claims, allow writes to a local database inside a transaction that is always rolled back.
 
 ## Shapes, by kind of task
 
@@ -106,6 +106,7 @@ When the work spans several areas, or its plan would not fit in one brief (as a 
 | Investigator | `roles/investigator.md` | opus | high | Finds subtle faults |
 | Planner | `roles/planner.md` | opus | high | Designs the change |
 | Challenger | `roles/challenger.md` | sonnet medium against an opus claim; opus medium against a sonnet one | | Not the claimant's model, so fewer shared blind spots |
+| Test writer | `roles/test-writer.md` | sonnet | high | Writes the failing tests before the build; not the builder's model |
 | Builder, a change that needs judgement | `roles/builder.md` | opus | high | |
 | Builder, a fault with its fix written down | `roles/builder.md` | sonnet | high | The instructions are exact |
 | Change reviewer | `roles/change-reviewer.md` | sonnet high after an opus builder; opus medium after sonnet ones | | Not the builder's model |
@@ -147,7 +148,7 @@ Most of a run's cost is re-reading, not writing: every step an agent takes re-re
 
 ## When a run may outlast a window
 
-Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on.
+Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. If the user is away, keep the computer awake for the run (on a Mac, `caffeinate -i -t <seconds>` in the background, stopped at the end): a sleeping machine kills helpers mid-step.
 
 ## Debrief: how the skill learns
 

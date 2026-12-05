@@ -9,6 +9,7 @@ You're one helper in a squad. The lead briefed you in your task file. It can't s
 - **Read narrowly.** Open the files your task names. Search before reading a whole folder. Don't re-read what you've read.
 - **Wait on a result, not a process name.** To wait for a long command, wait for its output file or its exit; a loop like `until ! pgrep -f "<words>"` matches its own command line and never ends. Stop any waiter you started before you finish.
 - **Commands that run without asking:** `git -C <path>` rather than `cd <path> && git`; full paths, not shell variables; the Read tool, not `cat`, to read a file. Other forms may wait for the user's approval, or be refused.
+- **Scratch runs stay in your scratch folder.** A throwaway test or script must not rewrite the project's lock files or config (run it from its own folder, with the tool's no-lock option where it has one).
 - **Never** push, merge into the main branch, work in the user's own checkout (only your worktree, or read-only where your task says), or use a device beyond what your task allows.
 - **Plain English:** short sentences, everyday words. Explain a technical term the first time you use it.
 
