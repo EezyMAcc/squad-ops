@@ -84,10 +84,19 @@ Pick the row that fits; Recon suggests one. A shape is where you start; the runs
 | Docs, one area | Bravo | 1 doc checker, 1 challenger on a sample |
 | Docs, all of them | Bravo | 1 doc checker per group of docs, in waves of 3; 1 challenger on a sample |
 | How it feels | Delta | 1 measurer, 1 analyst, 1 builder; one change per round |
+| A project: a refactor, a review's whole fix list, a change across several areas | Several squads | 1 master planner (sections and contracts only), then one squad per section with its own planner (next section) |
 
 A single confirmed fault whose fix is plain needs no planner: the finding is the plan, and the change reviewer checks the result.
 
 A task that touches an area under "Not written yet" in the map gets that area's doc first: 1 doc writer, then 1 doc checker.
+
+## A project: one squad per section
+
+When the work spans several areas, or its plan would not fit in one brief (as a rough guide: more than three parts across different areas, or more than about fifteen findings), one planner holding all of it is too much context and loses focus. Split it:
+
+- **A master planner** writes only the sections: for each, its goal, the findings and user decisions it covers, the files and folders it owns, and its "done when"; the order between sections and which can run side by side; the contracts between them (shared files and interfaces, and which section owns each); and a short brief per section. No part-level detail.
+- **One squad per section,** with its own planner, challenger, builders and change reviewer. Each helper is given its section's brief and inputs only, never the whole project. Sections that own no shared file run side by side; the limit of three helpers at once still counts across all squads.
+- **You** merge each section when it is done and run the full suites. At the end, one change reviewer checks the contracts across sections. The user hears about progress section by section.
 
 ## Roles
 
