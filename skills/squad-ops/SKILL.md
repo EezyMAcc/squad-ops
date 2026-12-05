@@ -148,7 +148,7 @@ Most of a run's cost is re-reading, not writing: every step an agent takes re-re
 
 ## When a run may outlast a window
 
-Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. If the user is away, keep the computer awake for the run (on a Mac, `caffeinate -i -t <seconds>` in the background, stopped at the end): a sleeping machine kills helpers mid-step.
+Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. The wake-up checks for progress, not just a list of names: new commits, report files changed recently, live processes, a held lock. A helper with no notification and no activity for 30 minutes has stalled: resume it, or restart it from its task file. If the user is away, keep the computer awake for the run (on a Mac, `caffeinate -i -t <seconds>` in the background, stopped at the end): a sleeping machine kills helpers mid-step.
 
 ## Debrief: how the skill learns
 
