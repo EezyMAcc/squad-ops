@@ -134,7 +134,7 @@ Where: <worktree and branch> for a builder or a first-run helper, or <folder> re
 Report: <run folder>/<role>-<n>.md
 ```
 
-Write each task file fresh from this template, never by copying another task file (a helper may have written its report over one), and read it back before launching: a brief that came out empty or garbled sends a helper off blind. Every brief says to write only to its report path. Use absolute paths: helpers work in other folders. Name the files and the rule. A helper that has to search for them costs more than the line that would have named them.
+When one helper writes a file another reads, both briefs give its shape (keys, units, an example): left to the helpers, mapping it cost a re-render and nearly shipped a wrong layout. Write each task file fresh from this template, never by copying another task file (a helper may have written its report over one), and read it back before launching: a brief that came out empty or garbled sends a helper off blind. Every brief says to write only to its report path. Use absolute paths: helpers work in other folders. Name the files and the rule. A helper that has to search for them costs more than the line that would have named them.
 
 ## Spending well
 
