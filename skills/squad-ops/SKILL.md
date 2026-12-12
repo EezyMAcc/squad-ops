@@ -156,6 +156,8 @@ Most of a run's cost is re-reading, not writing: every step an agent takes re-re
 
 Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. The wake-up checks for progress, not just a list of names: new commits, report files changed recently, live processes, a held lock. A helper with no notification and no activity for 30 minutes has stalled: resume it, or restart it from its task file. If the user is away, keep the computer awake for the run (on a Mac, `caffeinate -i -t <seconds>` in the background, stopped at the end): a sleeping machine kills helpers mid-step.
 
+A run that spans days: a system temp folder can be emptied after a few idle days, sometimes only in part (on a Mac, `/tmp` after about three). Keep what the run needs beyond a day (the user's data copies, logs, analysis scripts, reports) in the run folder, not in scratch; prune and re-add worktrees that went missing; and rebuild rather than trust a build more than a day old: a half-emptied one failed to install as "not a valid bundle".
+
 ## Debrief: how the skill learns
 
 After every run except Solo:
