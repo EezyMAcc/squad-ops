@@ -129,7 +129,7 @@ Claude starts a skill when it judges that your request fits the skill's descript
 
 ## What it costs, and its limits
 
-- **It runs several agents.** At most three run at once: nine at once used a five-hour usage window in about an hour. The lead states the expected cost in its proposal, then goes ahead without waiting. If a task needs more horsepower, that's the lead's call; say so if you want it to stop.
+- **It runs several agents.** Independent helpers run side by side as far as the usage window allows: nine at once used a five-hour window in about an hour, and a window that runs out stops them all mid-step. Helpers that depend on an earlier result, or that time performance on the one device, run in order. The lead states the expected cost in its proposal, then goes ahead without waiting. If a task needs more horsepower, that's the lead's call; say so if you want it to stop.
 - **Devices have a budget and an end.** Before a run, the lead copies your data off the device. During it, every command has a time limit, a step that fails twice stops, and profiler recordings are counted. At the end, the normal build goes back. Profiler recordings on a phone can fill its storage, and then nothing else installs.
 - **It doesn't stop for you** unless your hands or eyes are needed: a verdict on how something feels, or a device that's locked or not connected. A product or design call that's yours gets recorded, and the work carries on around it.
 - **It uses the Agent tool, not Workflow scripts,** because Workflow scripts need you to ask for one by name each time.

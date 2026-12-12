@@ -53,7 +53,13 @@ These are the skill's design. The learning step at the end never changes them; i
 2. **Recon.** Send the scout (`roles/recon.md`). Its short report gives the areas and files involved, the known faults and open questions that match, where the rules are, whether a device is needed, how much of a usage window it expects, and a suggested squad and shape.
 3. **Propose,** in two or three lines: squad, shape, models, expected cost, device use, and why. Then go, in the same reply, whatever the size. If the task needs more helpers or stronger models, that's your judgement to make: don't wait for a word. The proposal is there so the user can redirect you if they want to.
 4. **Set up.** Make the run's folder (the project file says where). Write each helper's task to `tasks/<role>-<n>.md` there before launching it, from the template below. A helper cut off by a limit is started again fresh from its file: an agent can't be resumed on another model.
-5. **Launch** with the Agent tool, passing the role's model and effort. At most three at once. Not Workflow scripts: those need the user to ask for one each time, and a squad starts by itself. Helpers that run something only one can use at a time (a simulator or emulator, a device, a port) each get their own, named in the task file, and none may stop or reset another's. Where there is only one to share (a local database, a fixed port, a screenshot harness), helpers share it through a lock named in every brief that touches it: taking the lock must succeed before anything runs (`mkdir <lock>` in a wait loop), and it is released on exit, failure included. A worktree gets its own clean install from the lockfile, never a link to the user's installed packages: those can drift from the lockfile, and then every local test runs on packages CI never sees.
+5. **Launch** with the Agent tool, passing the role's model and effort. How many run at once follows from the work, not a fixed number:
+   - independent work that fits in what's left of the usage window: all at once (queueing it saves no tokens, only time);
+   - work whose brief depends on an earlier result: after that result, in order (a queued helper can still be cancelled or rebriefed, for free);
+   - anything that times frames or performance, or needs the one device or simulator: one per resource, and nothing heavy (builds, test runs) beside a timing measurement;
+   - a new kind of brief: one first, the rest once its first report shows the brief works.
+
+   More than the window has left: launch what fits and queue the rest, so nothing is cut off mid-step. Not Workflow scripts: those need the user to ask for one each time, and a squad starts by itself. Helpers that run something only one can use at a time (a simulator or emulator, a device, a port) each get their own, named in the task file, and none may stop or reset another's. Where there is only one to share (a local database, a fixed port, a screenshot harness), helpers share it through a lock named in every brief that touches it: taking the lock must succeed before anything runs (`mkdir <lock>` in a wait loop), and it is released on exit, failure included. A worktree gets its own clean install from the lockfile, never a link to the user's installed packages: those can drift from the lockfile, and then every local test runs on packages CI never sees.
 6. **Read summaries,** never a whole report, diff or log. Send each next step as soon as its input is ready; don't wait for helpers it doesn't depend on. A helper is not finished until its notification arrives: before acting on what it left, or starting work that touches its files, confirm it has stopped (stop it if unsure). Each helper writes to its own scratch, output and browser folders, never another's. Work judged by eye: the brief has the builder report after its first screenshot, before its tests and device build, and the lead answers with every change in one message; changes sent one at a time cost two re-shoots and a stopped test run.
 7. **Finish.** Tell the user what was found or changed, numbered so they can say "fix 2 and 5", what's theirs to decide, and what wasn't checked. When the work is a list (a review's findings, a backlog), count every item by status, so "done" never means done with one kind of item only. Then the debrief (the last section).
 
@@ -77,12 +83,12 @@ Pick the row that fits; Recon suggests one. A shape is where you start; the runs
 |---|---|---|
 | One problem the user saw | Alpha, then Charlie | 1 investigator, 1 challenger; then 1 builder, 1 change reviewer |
 | A worry across the app ("frames drop everywhere") | Alpha | 1 investigator per area involved, up to 3; 1 challenger per area with serious findings |
-| A whole review | Alpha | 1 investigator per area, in waves of 3; challengers for serious findings only |
+| A whole review | Alpha | 1 investigator per area, launched as step 5 says; challengers for serious findings only |
 | A feature, or a change in parts | Charlie | 1 planner, 1 challenger, 1 builder per part that shares no files, 1 change reviewer, 1 merger |
 | Known faults with their fix written down (batch fix) | Charlie | 1 builder per fault, up to 3 at once; 1 change reviewer over all of them; 1 merger |
-| First run: the docs set up | Bravo | 1 doc writer per area with code and no doc; 1 doc checker per 3 docs, one at a time. At most 3 helpers at once, checkers included. None with no code yet |
+| First run: the docs set up | Bravo | 1 doc writer per area with code and no doc; 1 doc checker per 3 docs, one at a time, each once the docs it checks are written. None with no code yet |
 | Docs, one area | Bravo | 1 doc checker, 1 challenger on a sample |
-| Docs, all of them | Bravo | 1 doc checker per group of docs, in waves of 3; 1 challenger on a sample |
+| Docs, all of them | Bravo | 1 doc checker per group of docs, launched as step 5 says; 1 challenger on a sample |
 | How it feels | Delta | 1 measurer, 1 analyst, 1 builder; one change per round |
 | A project: a refactor, a review's whole fix list, a change across several areas | Several squads | 1 master planner (sections and contracts only), then one squad per section with its own planner (next section) |
 
@@ -95,7 +101,7 @@ A task that touches an area under "Not written yet" in the map gets that area's 
 When the work spans several areas, or its plan would not fit in one brief (as a rough guide: more than three parts across different areas, or more than about fifteen findings), one planner holding all of it is too much context and loses focus. Split it:
 
 - **A master planner** writes only the sections: for each, its goal, the findings and user decisions it covers, the files and folders it owns, and its "done when"; the order between sections and which can run side by side; the contracts between them (shared files and interfaces, and which section owns each); and a short brief per section. No part-level detail.
-- **One squad per section,** with its own planner, challenger, builders and change reviewer. Each helper is given its section's brief and inputs only, never the whole project. Sections that own no shared file run side by side; the limit of three helpers at once still counts across all squads. Each section's plan is challenged before it is built when it touches live behaviour: in the run this rule came from, every one of five section challenges found a real fault in the plan.
+- **One squad per section,** with its own planner, challenger, builders and change reviewer. Each helper is given its section's brief and inputs only, never the whole project. Sections that own no shared file run side by side; how many helpers run at once (step 5) is judged across all squads together. Each section's plan is challenged before it is built when it touches live behaviour: in the run this rule came from, every one of five section challenges found a real fault in the plan.
 - **You** merge each section when it is done and run the full suites. A failure that shows only on a busy machine (a timeout, a different test each run) is re-run when it is quiet before it is called a regression. At the end, one change reviewer checks the contracts across sections. The user hears about progress section by section.
 
 ## Roles
@@ -142,7 +148,7 @@ Most of a run's cost is re-reading, not writing: every step an agent takes re-re
 
 - Keep your own context small: summaries, not reports.
 - Fewer, broader helpers, briefed exactly. Cheaper models for checks; a failing test is the cheapest check of all.
-- At most three helpers at once: nine at once used a five-hour usage window in about an hour.
+- Running helpers side by side changes how fast the tokens go, not how many: nine at once used a five-hour usage window in about an hour. A window that runs out stops every helper mid-step, and each restart re-reads its whole context. So launch together only what fits in what's left of the window (step 5).
 - Stop anything you've replaced (TaskStop). Work stopped by a limit starts again by itself when the limit lifts.
 - Every helper has a "done when" and limits. A step that fails twice the same way stops and reports.
 
