@@ -46,10 +46,12 @@ These are the skill's design. The learning step at the end never changes them; i
 - Every role has its own model and effort (below). A cheaper model does any job that's well specified.
 - Device work has a budget and an end. Copy the user's data off first, count what fills the device, give every command a time limit, stop a step that fails twice the same way, and put the normal build back at the end. The project file holds the numbers. Nothing runs until someone stops it.
 - Stop-proofing only when Recon expects the run to outlast a usage window.
+- Keep the computer awake while a run works, and only then. Start the keep-awake when the task starts; stop it whenever the run stops to wait for the user (a question, a verdict, the final message), and start it again when they answer. The screen must still be able to sleep and the screensaver still run: block system sleep only, never the display. See "Keeping the computer awake" below.
 
 ## The flow
 
 1. **Solo, or a squad?** A question you can answer from what you know, a lookup, a one-line change: do it yourself, and stop reading here.
+   For a squad, start the keep-awake now (see "Keeping the computer awake").
 2. **Recon.** Send the scout (`roles/recon.md`). Its short report gives the areas and files involved, the known faults and open questions that match, where the rules are, whether a device is needed, how much of a usage window it expects, and a suggested squad and shape.
 3. **Propose,** in two or three lines: squad, shape, models, expected cost, device use, and why. Then go, in the same reply, whatever the size. If the task needs more helpers or stronger models, that's your judgement to make: don't wait for a word. The proposal is there so the user can redirect you if they want to.
 4. **Set up.** Make the run's folder (the project file says where). Write each helper's task to `tasks/<role>-<n>.md` there before launching it, from the template below. A helper cut off by a limit is started again fresh from its file: an agent can't be resumed on another model.
@@ -61,7 +63,7 @@ These are the skill's design. The learning step at the end never changes them; i
 
    More than the window has left: launch what fits and queue the rest, so nothing is cut off mid-step. Not Workflow scripts: those need the user to ask for one each time, and a squad starts by itself. Helpers that run something only one can use at a time (a simulator or emulator, a device, a port) each get their own, named in the task file, and none may stop or reset another's. Where there is only one to share (a local database, a fixed port, a screenshot harness), helpers share it through a lock named in every brief that touches it: taking the lock must succeed before anything runs (`mkdir <lock>` in a wait loop), and it is released on exit, failure included. A worktree gets its own clean install from the lockfile, never a link to the user's installed packages: those can drift from the lockfile, and then every local test runs on packages CI never sees.
 6. **Read summaries,** never a whole report, diff or log. Send each next step as soon as its input is ready; don't wait for helpers it doesn't depend on. A helper is not finished until its notification arrives: before acting on what it left, or starting work that touches its files, confirm it has stopped (stop it if unsure). Each helper writes to its own scratch, output and browser folders, never another's. Work judged by eye: the brief has the builder report after its first screenshot, before its tests and device build, and the lead answers with every change in one message; changes sent one at a time cost two re-shoots and a stopped test run. When the user changes direction mid-run, send it in their words to every running helper it touches (SendMessage), and add it to the shared brief so a restart gets it too: four helpers reworked a new layout that way, with no restarts.
-7. **Finish.** Tell the user what was found or changed, numbered so they can say "fix 2 and 5", what's theirs to decide, and what wasn't checked. When the work is a list (a review's findings, a backlog), count every item by status, so "done" never means done with one kind of item only. Then the debrief (the last section).
+7. **Finish.** Stop the keep-awake first. Then tell the user what was found or changed, numbered so they can say "fix 2 and 5", what's theirs to decide, and what wasn't checked. When the work is a list (a review's findings, a backlog), count every item by status, so "done" never means done with one kind of item only. Then the debrief (the last section).
 
 ## The squads
 
@@ -154,9 +156,20 @@ Most of a run's cost is re-reading, not writing: every step an agent takes re-re
 
 ## When a run may outlast a window
 
-Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. The wake-up checks for progress, not just a list of names: new commits, report files changed recently, live processes, a held lock. A helper with no notification and no activity for 30 minutes has stalled: resume it, or restart it from its task file. If the user is away, keep the computer awake for the run (on a Mac, `caffeinate -i -t <seconds>` in the background, stopped at the end): a sleeping machine kills helpers mid-step.
+Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. The wake-up checks for progress, not just a list of names: new commits, report files changed recently, live processes, a held lock. A helper with no notification and no activity for 30 minutes has stalled: resume it, or restart it from its task file. The keep-awake (below) matters most here: a sleeping machine kills helpers mid-step.
 
 A run that spans days: a system temp folder can be emptied after a few idle days, sometimes only in part (on a Mac, `/tmp` after about three). Keep what the run needs beyond a day (the user's data copies, logs, analysis scripts, reports) in the run folder, not in scratch; prune and re-add worktrees that went missing; and rebuild rather than trust a build more than a day old: a half-emptied one failed to install as "not a valid bundle".
+
+## Keeping the computer awake
+
+A run keeps the machine awake from the task's start until it stops to wait for the user, then lets it sleep again. Only system sleep is blocked: the display still turns off and the screensaver still starts on their usual timers.
+
+- **Start** in the background (Bash `run_in_background`), with a time limit as a backstop in case a stop is missed (4 hours here; longer only if Recon expects it), and note its process ID in the run folder (`STATE.md`, or `keepawake.pid`):
+  - **Mac:** `caffeinate -i -s -t 14400`. `-i` stops idle sleep and `-s` stops system sleep on mains power. Never add `-d` or `-u`: those keep the display on.
+  - **Windows** (PowerShell): `powershell -NoProfile -Command "$t = Add-Type -Name P -Namespace W -PassThru -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);'; $t::SetThreadExecutionState(0x80000001) | Out-Null; Start-Sleep -Seconds 14400"`. `0x80000001` is `ES_CONTINUOUS | ES_SYSTEM_REQUIRED`. Never add `ES_DISPLAY_REQUIRED` (`0x2`): that keeps the display on. The request lasts as long as that PowerShell process does.
+  - **Linux:** `systemd-inhibit --what=sleep --why="squad-ops run" sleep 14400`. Never add `idle`: that blocks the screensaver.
+- **Stop** whenever the run hands back to the user (a question, a verdict on feel, a locked device, the final message): kill the process by its ID (`kill <pid>`, or `Stop-Process -Id <pid>` on Windows), or stop the background task. Check that it's gone.
+- **Restart** when the user answers and work goes on. Start it only once: one keep-awake per run, never one per helper.
 
 ## Debrief: how the skill learns
 
