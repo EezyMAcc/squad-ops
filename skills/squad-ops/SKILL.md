@@ -45,7 +45,7 @@ These are the skill's design. The learning step at the end never changes them; i
 - Propose the squad and shape every time, from Recon's report, with a one-line reason.
 - Every role has its own model and effort (below). A cheaper model does any job that's well specified.
 - Device work has a budget and an end. Copy the user's data off first, count what fills the device, give every command a time limit, stop a step that fails twice the same way, and put the normal build back at the end. The project file holds the numbers. Nothing runs until someone stops it.
-- Stop-proofing only when Recon expects the run to outlast a usage window.
+- Stop-proofing only when Recon expects the run to outlast a usage window, or to run for hours (renders, long builds).
 - Keep the computer awake while a run works, and only then. Start the keep-awake when the task starts; stop it whenever the run stops to wait for the user (a question, a verdict, the final message), and start it again when they answer. The screen must still be able to sleep and the screensaver still run: block system sleep only, never the display. See "Keeping the computer awake" below.
 
 ## The flow
@@ -154,9 +154,9 @@ Most of a run's cost is re-reading, not writing: every step an agent takes re-re
 - Stop anything you've replaced (TaskStop). Work stopped by a limit starts again by itself when the limit lifts.
 - Every helper has a "done when" and limits. A step that fails twice the same way stops and reports.
 
-## When a run may outlast a window
+## When a run may outlast a window, or run for hours
 
-Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. The wake-up checks for progress, not just a list of names: new commits, report files changed recently, live processes, a held lock. A helper with no notification and no activity for 30 minutes has stalled: resume it, or restart it from its task file. The keep-awake (below) matters most here: a sleeping machine kills helpers mid-step.
+Only when Recon expects it. Then, from the first step: `STATE.md` in the run folder (what's done, what's running, what's next), one commit per finished piece, and a recurring wake-up (CronCreate) that reads `STATE.md` and carries on. The wake-up checks for progress, not just a list of names: new commits, report files changed recently, live processes, a held lock. A helper with no notification and no activity for 30 minutes has stalled: resume it, or restart it from its task file. The keep-awake (below) matters most here: a sleeping machine stalls helpers mid-step. The wake-up lives in the session, so it covers only stalls the session survives. On a Mac, a flat battery or a closed lid sleeps the machine, and the session and its wake-up carry on after wake. Elsewhere that isn't given: a Windows laptop may hibernate or shut down, Linux varies, and a restart or a closed terminal ends the session on any machine. Then a new session picks the run up from `STATE.md` and the task files.
 
 A run that spans days: a system temp folder can be emptied after a few idle days, sometimes only in part (on a Mac, `/tmp` after about three). Keep what the run needs beyond a day (the user's data copies, logs, analysis scripts, reports) in the run folder, not in scratch; prune and re-add worktrees that went missing; and rebuild rather than trust a build more than a day old: a half-emptied one failed to install as "not a valid bundle".
 
